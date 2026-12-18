@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Node.js 22 AWS Lambda project
+Description: Node.js 22 AWS Lambda project with DynamoDB and Redis
 
 Parameters:
   Environment:
@@ -10,6 +10,11 @@ Parameters:
       - dev
       - prod
     Description: Deployment environment (dev or prod)
+  RedisUrl:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Optional Redis connection URL (e.g. rediss://... for Upstash/ElastiCache)
 
 Globals:
   Function:
@@ -19,8 +24,22 @@ Globals:
     Environment:
       Variables:
         ENVIRONMENT: !Ref Environment
+        TABLE_NAME: !Ref ItemsTable
+        REDIS_URL: !Ref RedisUrl
 
 Resources:
+  ItemsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-items"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
   HelloWorldFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -28,14 +47,33 @@ Resources:
       Handler: dist/src/handler.handler
       Architectures:
         - x86_64
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ItemsTable
       Events:
         HelloApi:
           Type: HttpApi
           Properties:
             Path: /hello
             Method: get
+        CreateItemApi:
+          Type: HttpApi
+          Properties:
+            Path: /items
+            Method: post
+        GetItemApi:
+          Type: HttpApi
+          Properties:
+            Path: /items/{id}
+            Method: get
 
 Outputs:
   HelloApiUrl:
     Description: HTTP API endpoint URL
     Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/hello"
+  ItemsApiUrl:
+    Description: Items REST API base URL
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/items"
+  ItemsTableName:
+    Description: DynamoDB table name
+    Value: !Ref ItemsTable

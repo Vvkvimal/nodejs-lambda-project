@@ -4,7 +4,8 @@ An AWS Lambda backend written in TypeScript targeting the `nodejs22.x` runtime u
 
 ## Structure
 
-- `src/handler.ts` — TypeScript Lambda `handler` function
+- `src/handler.ts` — TypeScript Lambda `handler` (`GET /hello`, `POST /items`, `GET /items/{id}`)
+- `src/lib/store.ts` — DynamoDB DocumentClient + Redis (`ioredis`) cache-aside store
 - `tests/handler.test.ts` — Unit tests using `node:test`
 - `scripts/invoke-local.ts` — Local invocation script
 - `tsconfig.json` — TypeScript compiler configuration (outputs to `dist/`)
