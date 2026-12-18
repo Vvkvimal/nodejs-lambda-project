@@ -1,0 +1,23 @@
+{
+  "name": "nodejs-lambda-project",
+  "version": "1.0.0",
+  "description": "AWS Lambda project using Node.js 22",
+  "type": "module",
+  "main": "dist/src/handler.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test dist/tests/handler.test.js",
+    "invoke": "npm run build && node dist/scripts/invoke-local.js",
+    "prepare": "husky"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "husky": "^9.1.7",
+    "typescript": "^7.1.2"
+  }
+}

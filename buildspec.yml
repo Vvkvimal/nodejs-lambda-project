@@ -1,0 +1,32 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - node -v
+      - npm -v
+      - sam --version
+      - |
+        if [ -f package-lock.json ]; then
+          npm ci
+        elif [ -f package.json ] && grep -q '"dependencies"' package.json; then
+          npm install --omit=dev
+        fi
+
+  pre_build:
+    commands:
+      - echo "Running unit tests..."
+      - npm test
+
+  build:
+    commands:
+      - echo "Building SAM application..."
+      - sam build --template-file template.yaml
+      - echo "Packaging SAM template to S3..."
+      - sam package --s3-bucket "$ARTIFACT_BUCKET" --output-template-file packaged-template.yaml
+
+artifacts:
+  files:
+    - packaged-template.yaml
