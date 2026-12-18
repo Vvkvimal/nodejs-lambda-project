@@ -2,11 +2,23 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: Node.js 22 AWS Lambda project
 
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - prod
+    Description: Deployment environment (dev or prod)
+
 Globals:
   Function:
     Timeout: 10
     MemorySize: 128
     Runtime: nodejs22.x
+    Environment:
+      Variables:
+        ENVIRONMENT: !Ref Environment
 
 Resources:
   HelloWorldFunction:

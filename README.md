@@ -42,11 +42,19 @@ npm run invoke
 3. **Deploy the CI/CD Pipeline via CloudFormation:**
    - Open **CloudFormation** → **Create stack** → **With new resources (standard)**.
    - Choose **Upload a template file** and upload `pipeline.yaml`.
-   - Enter a stack name (e.g. `nodejs-lambda-cicd`) and fill in the parameters:
-     - `GitHubConnectionArn`: the Connection ARN from step 2
-     - `GitHubRepo`: `your-username/your-repo`
-     - `GitHubBranch`: `main`
-     - `StackName`: `nodejs-lambda-backend`
+   - Enter a stack name and parameters for each environment:
+     - **Dev pipeline stack (`nodejs-lambda-cicd-dev`):**
+       - `GitHubConnectionArn`: the Connection ARN from step 2
+       - `GitHubRepo`: `Vvkvimal/nodejs-lambda-project`
+       - `GitHubBranch`: `dev`
+       - `Environment`: `dev`
+       - `StackName`: `nodejs-lambda-dev`
+     - **Prod pipeline stack (`nodejs-lambda-cicd-prod`):**
+       - `GitHubConnectionArn`: the Connection ARN from step 2
+       - `GitHubRepo`: `Vvkvimal/nodejs-lambda-project`
+       - `GitHubBranch`: `main`
+       - `Environment`: `prod`
+       - `StackName`: `nodejs-lambda-prod`
    - Acknowledge IAM capabilities (**I acknowledge that AWS CloudFormation might create IAM resources**) and click **Submit**.
 4. **Automatic Deployments:**
    - Once `pipeline.yaml` finishes creating, CodePipeline automatically triggers:

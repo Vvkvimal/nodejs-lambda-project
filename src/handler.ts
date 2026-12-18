@@ -49,6 +49,7 @@ export const handler = async (
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       message: `Hello, ${name}!`,
+      environment: process.env.ENVIRONMENT ?? "local",
       method,
       path,
       requestId,

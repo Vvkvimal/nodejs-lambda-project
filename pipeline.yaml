@@ -12,6 +12,13 @@ Parameters:
     Type: String
     Default: main
     Description: Branch to trigger deployments from
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - prod
+    Description: Deployment environment passed to template.yaml
   StackName:
     Type: String
     Default: nodejs-lambda-backend
@@ -190,6 +197,7 @@ Resources:
                 ActionMode: CREATE_UPDATE
                 StackName: !Ref StackName
                 TemplatePath: BuildArtifact::packaged-template.yaml
+                ParameterOverrides: !Sub '{"Environment": "${Environment}"}'
                 Capabilities: CAPABILITY_IAM,CAPABILITY_AUTO_EXPAND
                 RoleArn: !GetAtt CloudFormationDeployRole.Arn
               InputArtifacts:

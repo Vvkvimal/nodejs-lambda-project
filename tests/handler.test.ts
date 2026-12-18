@@ -9,6 +9,7 @@ describe("Lambda handler", () => {
 
     const body = JSON.parse(res.body ?? "{}") as Record<string, unknown>;
     assert.equal(body.message, "Hello, world!");
+    assert.equal(body.environment, "local");
     assert.equal(body.requestId, "req-1");
   });
 
