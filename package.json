@@ -4,12 +4,16 @@
   "description": "AWS Lambda project using Node.js 22",
   "type": "module",
   "main": "dist/src/handler.js",
+  "files": [
+    "dist/**",
+    "package.json"
+  ],
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test dist/tests/handler.test.js",
     "invoke": "npm run build && node dist/scripts/invoke-local.js",
-    "prepare": "husky"
+    "prepare": "node -e \"const fs=require('fs'),cp=require('child_process');if(fs.existsSync('.git'))cp.execSync('husky',{stdio:'inherit'})\""
   },
   "engines": {
     "node": ">=22.0.0"
