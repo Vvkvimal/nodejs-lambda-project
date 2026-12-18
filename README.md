@@ -42,21 +42,14 @@ npm run invoke
 3. **Deploy the CI/CD Pipeline via CloudFormation:**
    - Open **CloudFormation** → **Create stack** → **With new resources (standard)**.
    - Choose **Upload a template file** and upload `pipeline.yaml`.
-   - Enter a stack name and parameters for each environment:
-     - **Dev pipeline stack (`nodejs-lambda-cicd-dev`):**
-       - `GitHubConnectionArn`: the Connection ARN from step 2
-       - `GitHubRepo`: `Vvkvimal/nodejs-lambda-project`
-       - `GitHubBranch`: `dev`
-       - `Environment`: `dev`
-       - `StackName`: `nodejs-lambda-dev`
-     - **Prod pipeline stack (`nodejs-lambda-cicd-prod`):**
-       - `GitHubConnectionArn`: the Connection ARN from step 2
-       - `GitHubRepo`: `Vvkvimal/nodejs-lambda-project`
-       - `GitHubBranch`: `main`
-       - `Environment`: `prod`
-       - `StackName`: `nodejs-lambda-prod`
+   - Enter a stack name (e.g. `nodejs-lambda-cicd`) and fill in the parameters:
+     - `GitHubConnectionArn`: the Connection ARN from step 2
+     - `GitHubRepo`: `Vvkvimal/nodejs-lambda-project`
+     - `GitHubBranch`: `main`
+     - `DevStackName`: `nodejs-lambda-dev`
+     - `ProdStackName`: `nodejs-lambda-prod`
    - Acknowledge IAM capabilities (**I acknowledge that AWS CloudFormation might create IAM resources**) and click **Submit**.
 4. **Automatic Deployments:**
-   - Once `pipeline.yaml` finishes creating, CodePipeline automatically triggers:
-     **GitHub → CodeBuild (`npm test` → `sam build` → `sam package`) → CloudFormation (`packaged-template.yaml`) → Lambda**.
-   - Find your live API endpoint URL in **CloudFormation** → `nodejs-lambda-backend` → **Outputs** (`HelloApiUrl`).
+   - Once `pipeline.yaml` finishes creating, CodePipeline runs a single pipeline for both environments:
+     **GitHub (`main`) → CodeBuild (`npm test` → `sam build` → `sam package`) → `DeployDev` (`nodejs-lambda-dev`) → `ApproveProd` (manual approval) → `DeployProd` (`nodejs-lambda-prod`)**.
+   - Find your live API URLs in **CloudFormation** → `nodejs-lambda-dev` / `nodejs-lambda-prod` → **Outputs** (`HelloApiUrl`).
