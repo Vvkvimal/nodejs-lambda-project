@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: Node.js 22 AWS Lambda project with DynamoDB and Redis
+Description: Node.js 22 AWS Lambda project with DynamoDB and Redis (Valkey)
 
 Parameters:
   Environment:
@@ -10,11 +10,21 @@ Parameters:
       - dev
       - prod
     Description: Deployment environment (dev or prod)
-  RedisUrl:
+  VpcSubnetIds:
+    Type: CommaDelimitedList
+    Default: "subnet-09de704e037a45bfd,subnet-037c4527802e5ef98"
+    Description: VPC Subnet IDs for Lambda VPC access
+  VpcSecurityGroupId:
     Type: String
-    Default: ""
-    NoEcho: true
-    Description: Optional Redis connection URL (e.g. rediss://... for Upstash/ElastiCache)
+    Default: "sg-02fe3c454dbeece4f"
+    Description: Security Group ID for Lambda (lambda-sg)
+
+Mappings:
+  EnvironmentConfig:
+    dev:
+      RedisUrl: rediss://nodejs-lambda-dev-cache-pryjdb.serverless.aps1.cache.amazonaws.com:6379
+    prod:
+      RedisUrl: rediss://nodejs-lambda-prod-cache-pryjdb.serverless.aps1.cache.amazonaws.com:6379
 
 Globals:
   Function:
@@ -25,7 +35,7 @@ Globals:
       Variables:
         ENVIRONMENT: !Ref Environment
         TABLE_NAME: !Ref ItemsTable
-        REDIS_URL: !Ref RedisUrl
+        REDIS_URL: !FindInMap [EnvironmentConfig, !Ref Environment, RedisUrl]
 
 Resources:
   ItemsTable:
@@ -47,7 +57,12 @@ Resources:
       Handler: dist/src/handler.handler
       Architectures:
         - x86_64
+      VpcConfig:
+        SecurityGroupIds:
+          - !Ref VpcSecurityGroupId
+        SubnetIds: !Ref VpcSubnetIds
       Policies:
+        - AWSLambdaVPCAccessExecutionRole
         - DynamoDBCrudPolicy:
             TableName: !Ref ItemsTable
       Events:
